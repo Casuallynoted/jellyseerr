@@ -113,6 +113,16 @@ const MediaSlider = ({
     }
   }, [data, passedItems, settings.currentSettings.hideAvailable]);
 
+  if (settings.currentSettings.hideBlacklisted) {
+    setTitles(
+      titles.filter(
+        (i) =>
+          (i.mediaType === 'movie' || i.mediaType === 'tv') &&
+          i.mediaInfo?.status !== MediaStatus.BLACKLISTED
+      )
+    );
+  }
+
   useEffect(() => {
     if (
       !passedItems &&

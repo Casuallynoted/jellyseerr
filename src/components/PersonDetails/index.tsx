@@ -7,7 +7,11 @@ import TitleCard from '@app/components/TitleCard';
 import globalMessages from '@app/i18n/globalMessages';
 import Error from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
-import { ArrowRightCircleIcon, XCircleIcon } from '@heroicons/react/24/outline';
+import {
+  ArrowRightCircleIcon,
+  CircleStackIcon,
+  XCircleIcon,
+} from '@heroicons/react/24/outline';
 import type { MediaStatus } from '@server/constants/media';
 import type { PersonCombinedCreditsResponse } from '@server/interfaces/api/personInterfaces';
 import type { PersonDetails as PersonDetailsType } from '@server/models/Person';
@@ -323,11 +327,14 @@ const sortCredits = (credits: MediaItem[]): MediaItem[] => {
   );
 };
 
+type MediaType = 'all' | 'movie' | 'tv';
+
 const PersonDetails = () => {
   const intl = useIntl();
   const router = useRouter();
   const personId = router.query.personId as string;
   const [isFullyLoaded, setIsFullyLoaded] = useState(false);
+  const [currentMediaType, setCurrentMediaType] = useState<MediaType>('all');
 
   const { data, error } = useSWR<EnhancedPersonDetails>(
     personId ? `/api/v1/person/${personId}` : null,
@@ -533,8 +540,14 @@ const PersonDetails = () => {
   );
 
   const sortedCredits = useMemo(() => {
-    const cast = combinedCredits?.cast ?? [];
-    const crew = combinedCredits?.crew ?? [];
+    const cast = (combinedCredits?.cast ?? []).filter(
+      (media) =>
+        currentMediaType === 'all' || media.mediaType === currentMediaType
+    );
+    const crew = (combinedCredits?.crew ?? []).filter(
+      (media) =>
+        currentMediaType === 'all' || media.mediaType === currentMediaType
+    );
 
     return {
       cast: sortCredits(
@@ -552,7 +565,7 @@ const PersonDetails = () => {
         }))
       ),
     };
-  }, [combinedCredits]);
+  }, [combinedCredits, currentMediaType]);
 
   const personAttributes = useMemo(() => {
     if (!data) return [];
@@ -639,6 +652,29 @@ const PersonDetails = () => {
   );
   const isLoading = !combinedCredits && !errorCombinedCredits;
 
+  const mediaTypePicker = (
+    <div className="mb-2 flex flex-grow sm:mb-0 sm:mr-2 lg:flex-grow-0">
+      <span className="inline-flex cursor-default items-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3 text-sm text-gray-100">
+        <CircleStackIcon className="h-6 w-6" />
+      </span>
+      <select
+        id="mediaType"
+        name="mediaType"
+        onChange={(e) => {
+          setCurrentMediaType(e.target.value as MediaType);
+        }}
+        value={currentMediaType}
+        className="rounded-r-only"
+      >
+        <option value="all">{intl.formatMessage(globalMessages.all)}</option>
+        <option value="movie">
+          {intl.formatMessage(globalMessages.movies)}
+        </option>
+        <option value="tv">{intl.formatMessage(globalMessages.tvshows)}</option>
+      </select>
+    </div>
+  );
+
   return (
     <>
       <PageTitle title={data.name} />
@@ -667,8 +703,13 @@ const PersonDetails = () => {
             />
           </div>
         )}
-        <div className="text-center text-gray-300 lg:text-left">
-          <h1 className="text-3xl text-white lg:text-4xl">{data.name}</h1>
+        <div className="w-full text-center text-gray-300 lg:text-left">
+          <div className="flex w-full items-center justify-center lg:justify-between">
+            <h1 className="text-3xl text-white lg:text-4xl">{data.name}</h1>
+            <div className="hidden flex-shrink-0 lg:block">
+              {mediaTypePicker}
+            </div>
+          </div>
           <div className="mt-1 mb-2 space-y-1 text-xs text-white sm:text-sm lg:text-base">
             <div>{personAttributes.join(' | ')}</div>
             {(data.alsoKnownAs ?? []).length > 0 && (

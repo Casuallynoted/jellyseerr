@@ -10,6 +10,7 @@ import {
   GenreSelector,
   KeywordSelector,
   StatusSelector,
+  USCertificationSelector,
   WatchProviderSelector,
 } from '@app/components/Selector';
 import useSettings from '@app/hooks/useSettings';
@@ -47,6 +48,7 @@ const messages = defineMessages('components.Discover.FilterSlideover', {
   voteCount: 'Number of votes between {minValue} and {maxValue}',
   status: 'Status',
   onlyWithCoverArt: 'Only show releases with cover art',
+  certification: 'Content Rating',
 });
 
 type FilterSlideoverProps = {
@@ -388,6 +390,16 @@ const FilterSlideover = ({
           isUserSettings
           setFieldValue={(_key, value) => {
             updateQueryParams('language', value);
+          }}
+        />
+        <span className="text-lg font-semibold">
+          {intl.formatMessage(messages.certification)}
+        </span>
+        <USCertificationSelector
+          type={type}
+          certification={currentFilters.certification}
+          onChange={(params) => {
+            batchUpdateQueryParams(params);
           }}
         />
         <span className="text-lg font-semibold">

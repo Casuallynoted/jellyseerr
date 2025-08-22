@@ -7,7 +7,8 @@ export interface BlacklistItem {
   mediaType: 'movie' | 'tv' | 'music';
   title?: string;
   createdAt?: Date;
-  user: User;
+  user?: User;
+  blacklistedTags?: string;
 }
 
 export interface BlacklistResultsResponse extends PaginatedResponse {
